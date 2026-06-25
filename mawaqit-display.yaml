@@ -1,0 +1,162 @@
+title: Mawaqit Display
+views:
+  - title: Prayer Times
+    type: sections
+    max_columns: 1
+    sections:
+      # ── Row 1: Mosque name + time/date ──────────────────────────────
+      - type: grid
+        cards:
+          - type: markdown
+            content: >
+              {% set _ = states('sensor.time') %}
+              <center>
+
+              ## 🕌 Ummah Masjid & Community Centre
+
+              **{{ now().strftime('%I:%M %p') }}** — {{ now().strftime('%A, %d %B %Y') }}
+
+              </center>
+
+      # ── Row 2: Next prayer countdown ────────────────────────────────
+      - type: grid
+        cards:
+          - type: markdown
+            content: >
+              {% set _ = states('sensor.time') %}
+              {% set next_time = as_datetime(states('sensor.next_salat_time')) %}
+              {% set next_name = states('sensor.next_salat_name') %}
+              {% set diff = (next_time - now()).total_seconds() | int %}
+              {% set h = (diff // 3600) %}
+              {% set m = ((diff % 3600) // 60) %}
+              <center>
+
+              ## ⏱ Next Prayer: {{ next_name }} — {{ as_local(next_time).strftime('%I:%M %p') }}
+
+              ### {{ '%02d'|format(h) }}h {{ '%02d'|format(m) }}m
+
+              </center>
+
+      # ── Row 3: Shuruq + Jumu'a ──────────────────────────────────────
+      - type: grid
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: markdown
+                content: >
+                  {% set t = as_local(as_datetime(states('sensor.shurouq_time'))).strftime('%I:%M %p') %}
+                  <center>
+
+                  **Shuruq**
+
+                  🕌 **{{ t }}**
+
+                  </center>
+              - type: markdown
+                content: >
+                  {% set a1 = as_local(as_datetime(states('sensor.jumua_adhan'))).strftime('%I:%M %p') %}
+                  {% set a2 = as_local(as_datetime(states('sensor.jumua_2_adhan'))).strftime('%I:%M %p') %}
+                  <center>
+
+                  **Jumu'a**
+
+                  🕌 **{{ a1 }}**
+
+                  🕌 **{{ a2 }}**
+
+                  </center>
+
+      # ── Row 4: Five daily prayers ────────────────────────────────────
+      - type: grid
+        cards:
+          - type: horizontal-stack
+            cards:
+              # Fajr
+              - type: markdown
+                content: >
+                  {% set adhan = as_local(as_datetime(states('sensor.fajr_adhan'))).strftime('%I:%M%p') %}
+                  {% set iqama = as_local(as_datetime(states('sensor.fajr_iqama'))).strftime('%I:%M%p') %}
+                  {% set adhan_t = as_datetime(states('sensor.fajr_adhan')) %}
+                  {% set next_adhan_t = as_datetime(states('sensor.dhuhr_adhan')) %}
+                  {% set active = (now() >= adhan_t) and (now() < next_adhan_t) %}
+                  <center>
+
+                  {% if active %}🟢{% endif %}
+                  **Fajr**
+
+                  🔔 **{{ adhan }}**
+
+                  🕌 **{{ iqama }}**
+
+                  </center>
+              # Dhuhr
+              - type: markdown
+                content: >
+                  {% set adhan = as_local(as_datetime(states('sensor.dhuhr_adhan'))).strftime('%I:%M%p') %}
+                  {% set iqama = as_local(as_datetime(states('sensor.dhuhr_iqama'))).strftime('%I:%M%p') %}
+                  {% set adhan_t = as_datetime(states('sensor.dhuhr_adhan')) %}
+                  {% set next_adhan_t = as_datetime(states('sensor.asr_adhan')) %}
+                  {% set active = (now() >= adhan_t) and (now() < next_adhan_t) %}
+                  <center>
+
+                  {% if active %}🟢{% endif %}
+                  **Dhuhr**
+
+                  🔔 **{{ adhan }}**
+
+                  🕌 **{{ iqama }}**
+
+                  </center>
+              # Asr
+              - type: markdown
+                content: >
+                  {% set adhan = as_local(as_datetime(states('sensor.asr_adhan'))).strftime('%I:%M%p') %}
+                  {% set iqama = as_local(as_datetime(states('sensor.asr_iqama'))).strftime('%I:%M%p') %}
+                  {% set adhan_t = as_datetime(states('sensor.asr_adhan')) %}
+                  {% set next_adhan_t = as_datetime(states('sensor.maghrib_adhan')) %}
+                  {% set active = (now() >= adhan_t) and (now() < next_adhan_t) %}
+                  <center>
+
+                  {% if active %}🟢{% endif %}
+                  **Asr**
+
+                  🔔 **{{ adhan }}**
+
+                  🕌 **{{ iqama }}**
+
+                  </center>
+              # Maghrib
+              - type: markdown
+                content: >
+                  {% set adhan = as_local(as_datetime(states('sensor.maghrib_adhan'))).strftime('%I:%M%p') %}
+                  {% set iqama = as_local(as_datetime(states('sensor.maghrib_iqama'))).strftime('%I:%M%p') %}
+                  {% set adhan_t = as_datetime(states('sensor.maghrib_adhan')) %}
+                  {% set next_adhan_t = as_datetime(states('sensor.isha_adhan')) %}
+                  {% set active = (now() >= adhan_t) and (now() < next_adhan_t) %}
+                  <center>
+
+                  {% if active %}🟢{% endif %}
+                  **Maghrib**
+
+                  🔔 **{{ adhan }}**
+
+                  🕌 **{{ iqama }}**
+
+                  </center>
+              # Isha
+              - type: markdown
+                content: >
+                  {% set adhan = as_local(as_datetime(states('sensor.isha_adhan'))).strftime('%I:%M%p') %}
+                  {% set iqama = as_local(as_datetime(states('sensor.isha_iqama'))).strftime('%I:%M%p') %}
+                  {% set adhan_t = as_datetime(states('sensor.isha_adhan')) %}
+                  {% set active = now() >= adhan_t %}
+                  <center>
+
+                  {% if active %}🟢{% endif %}
+                  **Isha**
+
+                  🔔 **{{ adhan }}**
+
+                  🕌 **{{ iqama }}**
+
+                  </center>
